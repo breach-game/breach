@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSfx, setScene, setTension } from '../audio.ts';
 import type { Go } from '../screens/Journey.tsx';
-import { liveNoise, missionNumber, onGameEvent, terminalBridge, useGame } from '../session.ts';
+import { leaveGame, liveNoise, missionNumber, onGameEvent, terminalBridge, useGame } from '../session.ts';
 import { useSettings } from '../settings.ts';
 import { useT } from '../ui.ts';
 import { BrainSettings } from './BrainSettings.tsx';
@@ -67,7 +67,11 @@ const mix = (a: string, b: string, t: number) => {
 };
 
 /** The LR-OS desktop: the whole screen is the pentester's workstation. */
-export function Desktop({ onQuit }: { onQuit(to?: Go): void }) {
+export function Desktop({ onQuit: quit }: { onQuit(to?: Go): void }) {
+  const onQuit = (to?: Go) => {
+    leaveGame();
+    quit(to);
+  };
   const game = useGame();
   const t = useT();
   const { effects, locale, guidance } = useSettings();

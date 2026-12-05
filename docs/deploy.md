@@ -7,7 +7,7 @@ Sur GitHub Pages, le jeu est publié automatiquement après chaque fusion sur `m
 ## Voie 1 : Cloudflare Pages
 
 1. Dans Cloudflare, créer un projet Pages relié au dépôt `breach-game/breach`.
-2. Commande de build : `pnpm install --frozen-lockfile && pnpm build`. Dossier de sortie : `apps/game/dist`. Variable `NODE_VERSION` : `26`.
+2. Commande de build : `pnpm install --frozen-lockfile && pnpm build`. Dossier de sortie : `apps/game/dist`. Variable `NODE_VERSION` : `26`. Pour mesurer les visites, ajouter `VITE_RUM_TOKEN` (voir la voie 2).
 3. Brancher le domaine choisi.
 
 Le build écrit un fichier `_headers` que Cloudflare Pages applique : politique de sécurité du contenu en en-tête (avec `frame-ancestors 'none'`, que la balise meta ne peut pas exprimer), `nosniff`, pas de référent, permissions fermées, cache long sur `/assets/` et pas de cache sur le catalogue des packs.
@@ -16,6 +16,7 @@ Le build écrit un fichier `_headers` que Cloudflare Pages applique : politique 
 
 1. Dans les réglages du dépôt, Pages, choisir la source « GitHub Actions ». Sur un dépôt privé, cela demande une offre GitHub payante, ou de rendre le dépôt public.
 2. Fusionner sur `main` : le workflow « Deploy to GitHub Pages » teste, construit et publie. On peut aussi le lancer à la main depuis l'onglet Actions, sur la branche `main`.
+3. Pour la mesure des visites, créer la variable de dépôt `RUM_TOKEN` (Settings, Secrets and variables, Actions, onglet Variables) avec le jeton public d'écriture du RUM OpenObserve de `rum.mornati.net`. C'est un jeton client, visible dans le code servi au joueur : une variable suffit, pas un secret. Sans elle, le build ne mesure rien. Le workflow la passe au build en `VITE_RUM_TOKEN`, avec le commit publié en `VITE_APP_VERSION`. Le serveur RUM doit accepter l'origine `https://breach-game.github.io` (CORS).
 
 Le jeu est alors servi à l'adresse https://breach-game.github.io/breach/. Les chemins relatifs suffisent pour ce sous-dossier `/breach/`, aucun réglage de base n'est nécessaire. Une nouvelle version (une mission ajoutée, par exemple) part donc en ligne dès sa fusion sur `main`.
 
@@ -34,7 +35,7 @@ Rien ne recharge la page d'un joueur en pleine partie : il continue sur la versi
 ## À vérifier après la mise en ligne
 
 - L'écran titre s'affiche, une nouvelle partie démarre, la mission 0 se termine.
-- Dans l'onglet réseau du navigateur, aucune requête ne sort du domaine tant qu'aucune clé d'API n'est réglée.
+- Dans l'onglet réseau du navigateur, aucune requête ne sort du domaine tant qu'aucune clé d'API n'est réglée, sauf la mesure des visites vers `rum.mornati.net` (aucune avec Do Not Track, Global Privacy Control ou la mesure coupée dans les réglages). Aucun cookie n'est posé ; aucune requête ne part vers `browsersdk.openobserve.ai` ni un autre CDN.
 - La console n'affiche aucune erreur de politique de sécurité du contenu ni de Trusted Types.
 - Les packs officiels sont épinglés au build : déposer le catalogue et les packs du même build que le code, sinon le jeu les refuse.
 - La sauvegarde survit à un rechargement de la page.

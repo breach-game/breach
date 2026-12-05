@@ -22,6 +22,7 @@ BREACH est un thriller de cybersécurité jouable dans le navigateur. Le joueur,
 - Polices auto-hébergées (@fontsource), aucune ressource tierce au runtime
 - IndexedDB (idb-keyval) pour la sauvegarde et le cache des packs
 - PNJ BYOK optionnel (`@anthropic-ai/sdk`, chargé à la demande)
+- Mesure des visites et de la progression : OpenObserve RUM auto-hébergé (`@openobserve/browser-rum-slim`, `apps/game/src/analytics.ts`), inclus dans le bundle et chargé depuis l'origine du jeu, envoyé à `rum.mornati.net`. Jeton public d'écriture passé au build (`VITE_RUM_TOKEN`, variable de dépôt `RUM_TOKEN`) : sans jeton, rien ne démarre
 - Son généré en direct avec l'API Web Audio (`apps/game/src/audio.ts`), sans fichier audio ni bibliothèque
 - Plus tard : passerelle LLM (Cloudflare Workers, après la v1)
 - Déploiement statique : Cloudflare Pages ou GitHub Pages (`docs/deploy.md`). GitHub Pages publie automatiquement à chaque fusion sur `main`. Aucun backend pour le jeu.
@@ -136,8 +137,8 @@ Effets : scanlines et bloom légers (désactivables), glitch par aberration chro
 - Les commandes vivent dans `packages/engine/src/commands/`, regroupées par famille (fichiers, réseau, git, système, jeu). Une commande est un générateur asynchrone qui produit des morceaux de sortie.
 - Le monde et les missions sont des données (packs YAML), jamais du code.
 - Tests Vitest obligatoires pour le parseur, chaque commande et le moteur. Le moteur ne dépend ni du DOM ni de React.
-- Pas de dépendance réseau au runtime, sauf la passerelle LLM et le mode BYOK, tous deux optionnels.
-- CSP stricte, aucun script tiers, aucun analytics.
+- Pas de dépendance réseau au runtime, sauf la passerelle LLM et le mode BYOK, tous deux optionnels, et la mesure des visites, que le joueur peut couper.
+- CSP stricte, aucun script tiers. Une seule mesure : le RUM OpenObserve auto-hébergé (`analytics.ts`). Pas de cookie (identifiant de session en `localStorage`), pas d'enregistrement de session, pas de capture des clics : rien de ce qui est tapé dans le terminal ou le chat n'est envoyé. Pas de mesure pour les robots, ni avec Do Not Track ou Global Privacy Control, ni quand le joueur la coupe dans les réglages. Les actions de progression (`mission_start`, `mission_complete`…) ne portent que des identifiants et des nombres, jamais un texte saisi par le joueur ; `beforeSend` retire requêtes et fragments des adresses et remplace le message des erreurs. Toute nouvelle donnée envoyée se discute d'abord.
 - Accessibilité : vrais `<button>`, focus visible, cibles de 44 px, contraste AA.
 
 ## Interface PNJ
@@ -165,7 +166,7 @@ Comprendre : `game.converse` envoie au modèle le message du joueur, le vocabula
 
 Reformuler : un cerveau LLM ne fait que donner sa voix à un personnage. `game.converse(npc, message, brain)` laisse d'abord le cerveau scripté décider (`decide`), puis donne au modèle la seule réplique choisie à redire. Le modèle ne connaît donc aucun secret avant que le script ait décidé de le lâcher. Son texte passe par `acceptWording` (`engine/src/brain.ts`) : mêmes flags et mêmes passages entre accents graves que la réplique du script, aucun flag inventé, longueur bornée. Un bloc collé par le personnage (tout ce qui suit la première ligne vide d'une réplique) n'est jamais envoyé au modèle : le moteur le rajoute tel quel. Au moindre doute, erreur, refus ou délai dépassé, la réplique du script est utilisée et le joueur n'est jamais bloqué. Les règles des missions réagissent au même `ChatReply` dans les deux cas.
 
-Le mode BYOK (`apps/game/src/brain.ts`) appelle l'API Anthropic avec le SDK officiel, chargé à la demande, depuis le navigateur du joueur. La clé reste en `sessionStorage` (ou en `localStorage` si le joueur le demande), jamais dans la sauvegarde ni ailleurs. Sans clé, le jeu ne fait aucune requête extérieure. La CSP n'autorise que `https://api.anthropic.com` en plus de l'origine.
+Le mode BYOK (`apps/game/src/brain.ts`) appelle l'API Anthropic avec le SDK officiel, chargé à la demande, depuis le navigateur du joueur. La clé reste en `sessionStorage` (ou en `localStorage` si le joueur le demande), jamais dans la sauvegarde ni ailleurs. Sans clé, ce mode ne fait aucune requête. En plus de l'origine, la CSP n'autorise que `https://api.anthropic.com`, le catalogue de la communauté et `https://rum.mornati.net` (mesure des visites).
 
 ## Définition de « fini » pour chaque lot
 

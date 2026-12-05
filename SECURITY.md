@@ -8,7 +8,7 @@ Please use GitHub's private vulnerability reporting: **Security > Report a vulne
 
 ## What the game guarantees
 
-**No real network activity from gameplay.** The engine (`packages/engine`) has no network API and no dependency besides the pack schema. Commands and the in-game browser only read the fictional world held in memory. The page itself makes four kinds of request: its own files, the mission packs from the same origin, the community catalogue when the player opens *Community missions*, and `api.anthropic.com` when the player sets their own key.
+**No real network activity from gameplay.** The engine (`packages/engine`) has no network API and no dependency besides the pack schema. Commands and the in-game browser only read the fictional world held in memory. The page itself makes five kinds of request: its own files, the mission packs from the same origin, the community catalogue when the player opens *Community missions*, `api.anthropic.com` when the player sets their own key, and the measure of visits sent to `rum.mornati.net` (below).
 
 **Content cannot carry code or real targets.** A pack is data, checked against a strict schema (`packages/pack-schema`):
 
@@ -25,7 +25,17 @@ Please use GitHub's private vulnerability reporting: **Security > Report a vulne
 
 **Nothing is rendered as HTML.** Pages, messages and character replies are drawn with React as text. Terminal output keeps colour codes only: every other escape sequence is removed, and the terminal never opens a link.
 
-**Strict browser policy.** The production build sets a Content Security Policy with no third-party origin, no inline script, and Trusted Types required. Hosts that read `_headers` (Cloudflare Pages) also get `frame-ancestors 'none'`, `nosniff` and a closed permissions policy. The game refuses to start inside another site's frame.
+**Strict browser policy.** The production build sets a Content Security Policy with no third-party script, no inline script, and Trusted Types required. Scripts only come from the game's own origin; the page may only connect to itself, `api.anthropic.com`, the community catalogue and `rum.mornati.net`. Hosts that read `_headers` (Cloudflare Pages) also get `frame-ancestors 'none'`, `nosniff` and a closed permissions policy. The game refuses to start inside another site's frame.
+
+## Measure of visits
+
+Visits and progression are measured with OpenObserve RUM, self-hosted at `rum.mornati.net` (`apps/game/src/analytics.ts`). The SDK (`@openobserve/browser-rum-slim`, without session replay) is bundled and loaded from the game's origin only once the measure starts.
+
+- It never starts without a token (the deploy workflow passes the public, write-only token from the repository variable `RUM_TOKEN`; local builds and forks have none), for robots and automated browsers (`navigator.webdriver`, crawler user agents), when the browser sends Do Not Track or Global Privacy Control, or when the player switched it off in the settings. Switching it off during a session ends that session at once.
+- No cookie: the session id lives in local storage, and no lasting visitor id is kept. No session replay, no click capture, so nothing typed in the terminal or a chat is collected.
+- `beforeSend` strips the query string and fragment of every address (page, referrer, resources), replaces error messages (the type and stack frames stay), drops errors with chained causes, and drops any action that is not one of the game's own.
+- Progression actions carry ids and numbers chosen by the game, never free text. A pack imported from a file is reported without its ids. The brain setting reports what the player's key is used for, never the key.
+- Requests are sent uncompressed, so the policy needs no worker or `blob:` source.
 
 ## Bring your own key
 

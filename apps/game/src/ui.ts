@@ -7,7 +7,8 @@ const fr = {
   'title.continue': 'Continuer',
   'title.restart': 'Recommencer à zéro',
   'title.effects': 'Effets visuels',
-  'title.legal': 'Toutes les cibles sont fictives. Le jeu ne fait aucune requête vers de vraies machines.',
+  'title.legal':
+    'Toutes les cibles sont fictives. Les commandes du jeu ne font aucune requête vers de vraies machines.',
   'title.desktop':
     "BREACH se joue au clavier, sur un écran d'ordinateur. Reviens depuis un ordinateur pour commencer la mission.",
   'title.error': 'Impossible de charger les missions.',
@@ -501,7 +502,12 @@ const fr = {
   'home.progress': 'Ma progression',
   'home.progress.desc': 'La garder dans un fichier, la reprendre ailleurs',
   'home.settings': 'Réglages',
-  'home.settings.desc': 'Effets visuels, son et apparence',
+  'home.settings.desc': 'Effets visuels, son, apparence et mesure des visites',
+  'settings.analytics': 'Mesure des visites',
+  'settings.analytics.on': 'activée',
+  'settings.analytics.off': 'désactivée',
+  'settings.analytics.note':
+    "Les visites et la progression (mission commencée, terminée ou abandonnée, score, indices, langue) sont mesurées par un service OpenObserve auto-hébergé (rum.mornati.net), inclus dans le jeu : aucun script tiers. Aucun cookie, aucun enregistrement de l'écran, et rien de ce que tu tapes dans le terminal ou le chat n'est envoyé. Do Not Track et Global Privacy Control sont respectés.",
   'grade.junior': 'Junior',
   'grade.senior': 'Senior',
   'grade.lead': 'Lead',
@@ -542,7 +548,7 @@ const en: typeof fr = {
   'title.continue': 'Continue',
   'title.restart': 'Start over',
   'title.effects': 'Visual effects',
-  'title.legal': 'Every target is fictional. The game never sends a request to a real machine.',
+  'title.legal': "Every target is fictional. The game's commands never send a request to a real machine.",
   'title.desktop':
     'BREACH is played with a keyboard, on a computer screen. Come back from a computer to start the mission.',
   'title.error': 'Could not load the missions.',
@@ -1035,7 +1041,12 @@ const en: typeof fr = {
   'home.progress': 'My progress',
   'home.progress.desc': 'Keep it in a file, pick it up elsewhere',
   'home.settings': 'Settings',
-  'home.settings.desc': 'Visual effects, sound and looks',
+  'home.settings.desc': 'Visual effects, sound, looks and visit measurement',
+  'settings.analytics': 'Measure visits',
+  'settings.analytics.on': 'on',
+  'settings.analytics.off': 'off',
+  'settings.analytics.note':
+    'Visits and progression (mission started, finished or abandoned, score, hints, language) are measured by a self-hosted OpenObserve service (rum.mornati.net), bundled with the game: no third-party script. No cookie, no screen recording, and nothing you type in the terminal or the chat is sent. Do Not Track and Global Privacy Control are honoured.',
   'grade.junior': 'Junior',
   'grade.senior': 'Senior',
   'grade.lead': 'Lead',

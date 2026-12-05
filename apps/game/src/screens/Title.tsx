@@ -222,6 +222,26 @@ export function Title({ go, picking: initialPicking = false }: { go: (to: Go) =>
               <div className="home-options">
                 {options}
                 <LooksPicker />
+                <span className="home-option">
+                  {t('settings.analytics')}
+                  <span className="seg">
+                    <button
+                      type="button"
+                      aria-pressed={settings.analytics}
+                      onClick={() => updateSettings({ analytics: true })}
+                    >
+                      {t('settings.analytics.on')}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={!settings.analytics}
+                      onClick={() => updateSettings({ analytics: false })}
+                    >
+                      {t('settings.analytics.off')}
+                    </button>
+                  </span>
+                </span>
+                <p className="career-note">{t('settings.analytics.note')}</p>
               </div>
               <button type="button" className="btn" autoFocus onClick={() => setPanel(null)}>
                 ← {t('community.back')}
