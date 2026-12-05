@@ -19,6 +19,15 @@ import {
 import { type Catalog, type CatalogEntry, isOfficialId, type Pack } from '@breach/pack-schema';
 import { del, get, keys, set } from 'idb-keyval';
 import { useSyncExternalStore } from 'react';
+import {
+  defenseCompleted,
+  missionAbandoned,
+  missionCompleted,
+  missionFailed,
+  missionStarted,
+  type Play,
+  type Progress,
+} from './analytics.ts';
 import { type Career, career, everFinished, type Grade } from './career.ts';
 import { CAMPAIGN, type Journey, type Season } from './journey.ts';
 import { localSaveKey } from './local.ts';
@@ -61,6 +70,8 @@ let saveKey = SAVE_KEY;
 let kind: PlayKind = 'campaign';
 /** The season being played: `campaign` (season 1), a season's id, or null for anything else. */
 let seasonId: string | null = CAMPAIGN;
+/** What the measure of progression says about the running game (see analytics.ts). */
+let play: Play = { play: 'campaign', kind: 'mission', season: CAMPAIGN, pack: CAMPAIGN };
 
 let game: Game | null = null;
 let campaign: Campaign | null = null;
@@ -398,10 +409,23 @@ export async function start(mode: StartMode, onProgress?: (p: PackProgress) => v
   game ??= new Game(options);
   const g = game;
   resumedAt = g.log.at(-1)?.seq ?? 0;
+  play = {
+    play: kind,
+    kind: local
+      ? 'local'
+      : kind === 'community'
+        ? 'community'
+        : kind === 'replay' && single && c.catalog.training.includes(single.id)
+          ? 'training'
+          : 'mission',
+    season: seasonId ?? undefined,
+    pack: kind === 'campaign' ? CAMPAIGN : saved?.id,
+  };
   g.subscribe((event) => {
     for (const l of eventListeners) l(event);
     notify();
     persist();
+    measure(event, g);
   });
   if (notice) g.emit({ type: 'NpcMessage', npc: 'ada', key: notice, tone: 'info' });
   if (!g.state.mission) {
@@ -409,12 +433,39 @@ export async function start(mode: StartMode, onProgress?: (p: PackProgress) => v
     if (first) g.startMission(first.id);
     // Ask the browser not to evict the save (Safari clears site data after seven idle days).
     void navigator.storage?.persist?.().catch(() => {});
-  }
+  } else if (!g.state.missionDone) missionStarted(play, progressOf(g), true);
   // A carried save is written at once, so the notice is not repeated on the next start.
   if (notice) persist();
   lastActivity = performance.now();
   notify();
   return g;
+}
+
+/* ---------- measure of progression ---------- */
+
+/** Ids and numbers only: nothing the player typed. */
+function progressOf(g: Game): Progress {
+  const mission = g.state.mission ?? '';
+  return {
+    mission,
+    version: g.missions.get(mission)?.version,
+    guidance: g.guidance,
+    locale: g.state.locale,
+    hintsUsed: g.state.hintsUsed,
+  };
+}
+
+/** Turn the few events that mark progression into named actions for the measure of visits. */
+function measure(event: GameEvent, g: Game) {
+  if (event.type === 'MissionStarted') missionStarted(play, progressOf(g));
+  else if (event.type === 'MissionCompleted') missionCompleted(play, progressOf(g), event.score);
+  else if (event.type === 'MissionFailed') missionFailed(play, progressOf(g));
+  else if (event.type === 'DefenseCompleted') defenseCompleted(play, progressOf(g), event.points);
+}
+
+/** The player leaves the desktop: a mission still under way counts as abandoned. */
+export function leaveGame() {
+  if (game?.state.mission && !game.state.missionDone) missionAbandoned(play, progressOf(game));
 }
 
 /* ---------- progress file ---------- */

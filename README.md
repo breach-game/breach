@@ -11,9 +11,9 @@ A cybersecurity thriller in your browser. You are a junior pentester at Ligne Ro
 
 The game is available in English and French.
 
-**Play it online: https://breach-game.github.io/breach/** (nothing to install, no account; your progress stays in your browser).
+**Play it online: https://breach-game.github.io/breach/** (nothing to install, no account; your progress stays in your browser). Visits and progression are measured anonymously, without cookies; you can switch it off in the settings. See [Measuring visits](#measuring-visits).
 
-> **Nothing here is real.** The commands are simulated, the targets are fictional, and the game never sends a single packet to anyone. See [Everything is simulated](#everything-is-simulated).
+> **Nothing here is real.** The commands are simulated, the targets are fictional, and gameplay never sends a single packet to anyone. See [Everything is simulated](#everything-is-simulated).
 
 <p align="center">
   <a href="https://breach-game.github.io/breach/"><b>▶ Play now</b></a> ·
@@ -82,8 +82,19 @@ The only real requests the page ever makes:
 | The mission packs (`packs/index.json`, `*.breachpack`) | the site's own origin | on load, then cached |
 | Community missions (`index.json`, its signature, `*.breachpack`) | `breach-game.github.io/packs/` | only when you open *Community missions* |
 | Model help for the characters | `api.anthropic.com` | only if you set your own API key and switch on a use |
+| Measure of visits and progression | `rum.mornati.net` (self-hosted OpenObserve) | while you play, unless you switched it off, your browser sends Do Not Track or Global Privacy Control, or it is a robot |
 
 The production Content Security Policy only allows those destinations, so the browser would block anything else.
+
+## Measuring visits
+
+To know whether people play and where they get stuck, the game measures visits and progression with OpenObserve RUM (real user monitoring), self-hosted at `rum.mornati.net`.
+
+- **No third-party script.** The SDK is bundled with the game and served from the game's own address. Only its reports leave, to `rum.mornati.net`.
+- **No cookie.** The session id is kept in your browser's local storage. There is no lasting visitor id.
+- **Nothing you type is sent.** No session replay, no click capture. What you type in the terminal or in a chat never leaves your browser. Addresses are sent without their query string or fragment, and error messages are replaced before sending.
+- **What is sent:** pages loaded and their performance (load times, slow tasks, the game's own files), errors (type and stack, not the message), and a few named steps of your progression: a mission started, resumed, finished, failed or abandoned, a defence finished, a change of language, and which helper the characters use (script or your own key, never the key). They carry ids and numbers only: mission and season ids, guidance level, language, score, hints used, time spent. A mission imported from a file is reported as "local", without its ids.
+- **Your choice.** Settings > *Measure visits* switches it off (on by default). It never starts if your browser sends Do Not Track or Global Privacy Control, for robots and automated browsers, or in a build made without a token (local development, forks).
 
 ## Model help for the characters (optional)
 
@@ -92,7 +103,7 @@ The whole game plays without any key: the characters follow a script. In the set
 - **Understand my messages**: a model recognises what you ask even when worded freely, in another language or with typos. It can only point at words the character already listens for, never a name or code word you have to find yourself.
 - **Reword the replies**: a model says the line the script chose in its own words.
 
-The script always decides what a character gives away, and flags are checked by the engine, so a mission plays out the same with or without a key. The key stays in your browser and calls go straight to `api.anthropic.com`. Apart from community missions you choose to open, it is the game's only outside connection, and it does not exist until a key is set. Details in [SECURITY.md](SECURITY.md).
+The script always decides what a character gives away, and flags are checked by the engine, so a mission plays out the same with or without a key. The key stays in your browser and calls go straight to `api.anthropic.com`. Apart from community missions you choose to open and the [measure of visits](#measuring-visits), it is the game's only outside connection, and it does not exist until a key is set. Details in [SECURITY.md](SECURITY.md).
 
 ## Development
 

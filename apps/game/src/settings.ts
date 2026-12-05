@@ -1,5 +1,6 @@
 import type { Guidance, Locale } from '@breach/pack-schema';
 import { useSyncExternalStore } from 'react';
+import { languageChanged, setAnalyticsOptOut } from './analytics.ts';
 import type { MapStyle, TermStyle } from './career.ts';
 
 export interface Settings {
@@ -16,6 +17,8 @@ export interface Settings {
   /** Looks unlocked by career grades. A look the grade does not reach shows the default one. */
   termStyle: TermStyle;
   mapStyle: MapStyle;
+  /** Measure of visits and progression (analytics.ts). On by default, the player may switch it off. */
+  analytics: boolean;
 }
 
 const KEY = 'breach.settings';
@@ -31,6 +34,7 @@ function initial(): Settings {
     sfx: 0.7,
     termStyle: 'lros',
     mapStyle: 'grid',
+    analytics: true,
   };
   try {
     return { ...fallback, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
@@ -44,7 +48,10 @@ let current = initial();
 export const getSettings = () => current;
 
 export function updateSettings(patch: Partial<Settings>) {
+  const before = current;
   current = { ...current, ...patch };
+  if (current.analytics !== before.analytics) setAnalyticsOptOut(!current.analytics);
+  if (current.locale !== before.locale) languageChanged(before.locale, current.locale);
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {

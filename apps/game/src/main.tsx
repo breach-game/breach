@@ -10,7 +10,9 @@ import './theme/app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { startAnalytics } from './analytics.ts';
 import { audioProbe, setTension, unlockAudio } from './audio.ts';
+import { getSettings } from './settings.ts';
 
 // Browsers only let a page make sound after the player has clicked or typed.
 for (const type of ['pointerdown', 'keydown'] as const)
@@ -30,9 +32,23 @@ function framedByAnotherSite(): boolean {
   }
 }
 
-if (!framedByAnotherSite())
+if (!framedByAnotherSite()) {
+  // Measure of visits: only with a token, never for robots, Do Not Track, GPC or a player who said no.
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  void startAnalytics({
+    token: import.meta.env.VITE_RUM_TOKEN,
+    version: import.meta.env.VITE_APP_VERSION,
+    optedOut: !getSettings().analytics,
+    signals: {
+      userAgent: nav.userAgent,
+      webdriver: nav.webdriver,
+      doNotTrack: nav.doNotTrack,
+      globalPrivacyControl: nav.globalPrivacyControl,
+    },
+  });
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+}

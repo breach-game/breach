@@ -33,9 +33,12 @@ function officialPacks(): Record<string, string> {
 
 /**
  * Strict Content Security Policy, added to the production build only (the dev server needs inline
- * scripts for hot reload). No third-party origin is allowed: no CDN, no analytics, no remote fonts.
- * Two outside addresses: api.anthropic.com, reached only when the player sets their own API key, and
- * the community catalogue, reached only when the player opens the list of community missions.
+ * scripts for hot reload). No third-party script: no CDN, no remote fonts, every script comes from
+ * the site itself. Three outside addresses the page may send requests to: api.anthropic.com, reached
+ * only when the player sets their own API key; the community catalogue, reached only when the player
+ * opens the list of community missions; and rum.mornati.net, the self-hosted OpenObserve RUM that
+ * measures visits and progression (analytics.ts), whose SDK is bundled with the game. It sends plain
+ * requests, without compression, so no worker is needed.
  * `style-src 'unsafe-inline'` is required by xterm.js, which positions its rows with inline styles.
  * Trusted Types are required with no policy at all: the game never builds HTML from a string.
  */
@@ -45,7 +48,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self' https://api.anthropic.com ${COMMUNITY_ORIGIN}`,
+  `connect-src 'self' https://api.anthropic.com ${COMMUNITY_ORIGIN} https://rum.mornati.net`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

@@ -5,10 +5,11 @@
  * - `voice`: a model says each scripted reply in its own words.
  * The key stays in this browser (session storage, or local storage if the player asks for it),
  * is never written to the save, and is only ever sent to api.anthropic.com. The SDK is loaded on
- * first use, so the game makes no outside request and loads no extra code until a key is set.
+ * first use, so this mode makes no request and loads no extra code until a key is set.
  */
 import { BrainError, type BrainInput, type BrainIssue, type HearInput, type NpcBrain } from '@breach/engine';
 import { useSyncExternalStore } from 'react';
+import { type BrainMode, brainModeChanged } from './analytics.ts';
 
 export const BRAIN_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] as const;
 export type BrainModel = (typeof BRAIN_MODELS)[number];
@@ -120,8 +121,23 @@ function publish(next: BrainStatus) {
   for (const l of listeners) l();
 }
 
+/** Which brain the characters use, for the measure of progression: what it does, never the key. */
+export function brainMode({ key, hear, voice }: BrainConfig): BrainMode {
+  if (!key || (!hear.on && !voice.on)) return { brain: 'script' };
+  return {
+    brain: 'byok',
+    hear: hear.on,
+    voice: voice.on,
+    hear_model: hear.on ? hear.model : undefined,
+    voice_model: voice.on ? voice.model : undefined,
+  };
+}
+
+const sameMode = (a: BrainMode, b: BrainMode) => JSON.stringify(a) === JSON.stringify(b);
+
 /** Save the key and choices where the player chose, and nowhere else. An empty key removes it everywhere. */
 export function setBrainConfig(patch: Partial<BrainConfig>) {
+  const before = brainMode(status.config);
   const config = { ...status.config, ...patch };
   config.key = config.key.trim();
   try {
@@ -135,6 +151,8 @@ export function setBrainConfig(patch: Partial<BrainConfig>) {
     // Storage refused: the key lives in memory until the tab closes.
   }
   publish({ ...status, config, last: patch.key === undefined ? status.last : null });
+  const after = brainMode(config);
+  if (!sameMode(before, after)) brainModeChanged(after);
 }
 
 export function useBrain(): BrainStatus {
