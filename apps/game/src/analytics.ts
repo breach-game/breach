@@ -140,7 +140,11 @@ async function boot(o: StartOptions): Promise<RumApi | null> {
   loading ??= (async () => {
     try {
       const api = await (o.load ?? loadSdk)();
-      api.init(rumConfig(o.token!, o.version));
+      // The player may have turned the measure off while the SDK was loading.
+      api.init({
+        ...rumConfig(o.token!, o.version),
+        trackingConsent: options?.optedOut ? 'not-granted' : 'granted',
+      });
       rum = api;
       for (const [name, context] of queue) if (!options?.optedOut) api.addAction(name, context);
       queue = [];

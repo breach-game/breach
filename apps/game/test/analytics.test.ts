@@ -115,6 +115,19 @@ describe('starting the measure', () => {
     expect(api.init).toHaveBeenCalledTimes(1);
   });
 
+  it('starts with consent refused when the player switched it off while the SDK loaded', async () => {
+    let release: (api: RumApi) => void = () => {};
+    const { api } = fakeRum();
+    const load = () => new Promise<RumApi>((resolve) => (release = resolve));
+    const running = startAnalytics({ token: 'pub', signals: human, optedOut: false, load });
+    setAnalyticsOptOut(true);
+    track('language_change', { from: 'fr', to: 'en' });
+    release(api);
+    await running;
+    expect(api.init.mock.calls[0]![0]).toMatchObject({ trackingConsent: 'not-granted' });
+    expect(api.addAction).not.toHaveBeenCalled();
+  });
+
   it('cannot be switched on by the settings when the browser said no', async () => {
     const { load } = fakeRum();
     await startAnalytics({ token: 'pub', signals: { ...human, doNotTrack: '1' }, optedOut: true, load });
