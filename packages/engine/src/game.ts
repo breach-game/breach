@@ -84,8 +84,7 @@ export interface GameOptions {
 
 /** One action of the player, played again in the defence replay. */
 export type ReplayInput =
-  | { kind: 'line'; line: string; dt: number }
-  | { kind: 'chat'; npc: string; text: string; heard?: Heard };
+  { kind: 'line'; line: string; dt: number } | { kind: 'chat'; npc: string; text: string; heard?: Heard };
 
 export interface ReplayStep {
   input: ReplayInput;
