@@ -2,21 +2,29 @@
 
 Le jeu est un site statique : `pnpm build` produit `apps/game/dist`, qui se dépose tel quel sur n'importe quel hébergeur de fichiers. Il n'y a ni serveur de jeu, ni compte, ni base de données. Tous les chemins sont relatifs, donc le site fonctionne aussi bien à la racine d'un domaine que dans un sous-dossier.
 
-Le jeu est en ligne sur **https://breach.insertnocoin.eu**, publié par Cloudflare Pages après chaque fusion sur `main`. Son ancienne adresse, https://breach-game.github.io/breach/, reste sur GitHub Pages et ne sert plus qu'à y conduire les joueurs.
+Sur GitHub Pages, le jeu est publié automatiquement après chaque fusion sur `main` (voie 2). Une modification qui ne touche que la documentation ne publie rien. Cloudflare Pages (voie 1) publie selon ses propres réglages.
 
-## Le jeu : Cloudflare Pages
+## Voie 1 : Cloudflare Pages
 
-1. Dans Cloudflare, créer un projet Pages relié au dépôt `breach-game/breach`, branche de production `main`.
-2. Commande de build : `pnpm install --frozen-lockfile && pnpm test && pnpm packs:check && VITE_APP_VERSION=$CF_PAGES_COMMIT_SHA pnpm build`. Dossier de sortie : `apps/game/dist`. Variables : `NODE_VERSION` = `26`, et `VITE_RUM_TOKEN`, le jeton public d'écriture du RUM OpenObserve de `rum.mornati.net`. C'est un jeton client, visible dans le code servi au joueur. Sans lui, le build ne mesure rien. Le serveur RUM doit accepter l'origine `https://breach.insertnocoin.eu` (CORS).
-3. Brancher le domaine `breach.insertnocoin.eu` dans l'onglet « Domaines personnalisés ».
+1. Dans Cloudflare, créer un projet Pages relié au dépôt `breach-game/breach`.
+2. Commande de build : `pnpm install --frozen-lockfile && pnpm build`. Dossier de sortie : `apps/game/dist`. Variable `NODE_VERSION` : `26`. Pour mesurer les visites, ajouter `VITE_RUM_TOKEN` (voir la voie 2).
+3. Brancher le domaine choisi.
 
-Le build écrit un fichier `_headers` que Cloudflare Pages applique : politique de sécurité du contenu en en-tête (avec `frame-ancestors 'none'`, que la balise meta ne peut pas exprimer), `nosniff`, pas de référent, permissions fermées, cache long sur `/assets/` et pas de cache sur le catalogue des packs. Sur un hébergeur qui ignore ce fichier, la balise meta de `index.html` s'applique seule et le jeu refuse de démarrer dans le cadre d'un autre site.
+Le build écrit un fichier `_headers` que Cloudflare Pages applique : politique de sécurité du contenu en en-tête (avec `frame-ancestors 'none'`, que la balise meta ne peut pas exprimer), `nosniff`, pas de référent, permissions fermées, cache long sur `/assets/` et pas de cache sur le catalogue des packs.
 
-## L'ancienne adresse : GitHub Pages
+## Voie 2 : GitHub Pages
 
-Un navigateur lie les sauvegardes à une adresse. Le workflow « Old address » publie donc `apps/passage` : une page qui lit les sauvegardes et les réglages, puis ouvre la nouvelle adresse avec eux dans le fragment de l'URL, qui n'est jamais envoyé à un serveur. Le jeu les range à l'arrivée (`apps/game/src/passage.ts`), sans rien remplacer. La clé d'API du joueur n'est pas transportée : il la saisit de nouveau.
+1. Dans les réglages du dépôt, Pages, choisir la source « GitHub Actions ». Sur un dépôt privé, cela demande une offre GitHub payante, ou de rendre le dépôt public.
+2. Fusionner sur `main` : le workflow « Deploy to GitHub Pages » teste, construit et publie. On peut aussi le lancer à la main depuis l'onglet Actions, sur la branche `main`.
+3. Pour la mesure des visites, créer la variable de dépôt `RUM_TOKEN` (Settings, Secrets and variables, Actions, onglet Variables) avec le jeton public d'écriture du RUM OpenObserve de `rum.mornati.net`. C'est un jeton client, visible dans le code servi au joueur : une variable suffit, pas un secret. Sans elle, le build ne mesure rien. Le workflow la passe au build en `VITE_RUM_TOKEN`, avec le commit publié en `VITE_APP_VERSION`. Le serveur RUM doit accepter l'origine `https://breach.insertnocoin.eu` (CORS).
 
-Ne pas renseigner de domaine personnalisé dans les réglages Pages de ce dépôt : GitHub redirigerait lui-même l'ancienne adresse, sans les sauvegardes.
+4. Dans Pages, renseigner le domaine personnalisé `breach.insertnocoin.eu` (un CNAME vers `breach-game.github.io`, sans proxy) et cocher « Enforce HTTPS ».
+
+Le jeu est alors servi à l'adresse https://breach.insertnocoin.eu/. GitHub redirige de lui-même l'ancienne, https://breach-game.github.io/breach/. Un navigateur lie les sauvegardes à une adresse : celles faites à l'ancienne n'y suivent pas. Une nouvelle version (une mission ajoutée, par exemple) part donc en ligne dès sa fusion sur `main`.
+
+GitHub Pages laisse les navigateurs garder chaque fichier dix minutes. Le catalogue et les packs sont donc demandés avec revalidation, pour qu'un pack reconstruit sous le même nom ne soit pas refusé par l'empreinte épinglée juste après une mise à jour.
+
+GitHub Pages ignore le fichier `_headers`. La politique de sécurité du contenu reste appliquée par la balise meta de `index.html`, mais sans `frame-ancestors`. Pour compenser, le jeu refuse de démarrer quand un autre site l'affiche dans un cadre.
 
 ## Ce que vit un joueur pendant une mise à jour
 
