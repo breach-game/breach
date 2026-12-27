@@ -16,9 +16,11 @@ Le build écrit un fichier `_headers` que Cloudflare Pages applique : politique 
 
 1. Dans les réglages du dépôt, Pages, choisir la source « GitHub Actions ». Sur un dépôt privé, cela demande une offre GitHub payante, ou de rendre le dépôt public.
 2. Fusionner sur `main` : le workflow « Deploy to GitHub Pages » teste, construit et publie. On peut aussi le lancer à la main depuis l'onglet Actions, sur la branche `main`.
-3. Pour la mesure des visites, créer la variable de dépôt `RUM_TOKEN` (Settings, Secrets and variables, Actions, onglet Variables) avec le jeton public d'écriture du RUM OpenObserve de `rum.mornati.net`. C'est un jeton client, visible dans le code servi au joueur : une variable suffit, pas un secret. Sans elle, le build ne mesure rien. Le workflow la passe au build en `VITE_RUM_TOKEN`, avec le commit publié en `VITE_APP_VERSION`. Le serveur RUM doit accepter l'origine `https://breach-game.github.io` (CORS).
+3. Pour la mesure des visites, créer la variable de dépôt `RUM_TOKEN` (Settings, Secrets and variables, Actions, onglet Variables) avec le jeton public d'écriture du RUM OpenObserve de `rum.mornati.net`. C'est un jeton client, visible dans le code servi au joueur : une variable suffit, pas un secret. Sans elle, le build ne mesure rien. Le workflow la passe au build en `VITE_RUM_TOKEN`, avec le commit publié en `VITE_APP_VERSION`. Le serveur RUM doit accepter l'origine `https://breach.insertnocoin.eu` (CORS).
 
-Le jeu est alors servi à l'adresse https://breach-game.github.io/breach/. Les chemins relatifs suffisent pour ce sous-dossier `/breach/`, aucun réglage de base n'est nécessaire. Une nouvelle version (une mission ajoutée, par exemple) part donc en ligne dès sa fusion sur `main`.
+4. Dans Pages, renseigner le domaine personnalisé `breach.insertnocoin.eu` (un CNAME vers `breach-game.github.io`, sans proxy) et cocher « Enforce HTTPS ».
+
+Le jeu est alors servi à l'adresse https://breach.insertnocoin.eu/. GitHub redirige de lui-même l'ancienne, https://breach-game.github.io/breach/. Un navigateur lie les sauvegardes à une adresse : celles faites à l'ancienne n'y suivent pas. Une nouvelle version (une mission ajoutée, par exemple) part donc en ligne dès sa fusion sur `main`.
 
 GitHub Pages laisse les navigateurs garder chaque fichier dix minutes. Le catalogue et les packs sont donc demandés avec revalidation, pour qu'un pack reconstruit sous le même nom ne soit pas refusé par l'empreinte épinglée juste après une mise à jour.
 
@@ -43,5 +45,4 @@ Rien ne recharge la page d'un joueur en pleine partie : il continue sur la versi
 
 ## Ce qui reste à décider
 
-- Le nom de domaine. Pour l'instant, l'adresse par défaut de GitHub Pages suffit.
 - La passerelle LLM (après la v1) aura son propre déploiement et sa propre origine à ajouter à `connect-src`.

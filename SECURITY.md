@@ -57,6 +57,6 @@ Pack text that reaches the model (a character's vocabulary and style sheet, a sc
 
 - Flags can be read in the pack files and in some hints. The score is for the player alone; it is not a competition and there is no leaderboard.
 - On GitHub Pages, headers cannot be set: the policy comes from the page's meta tag, which cannot express `frame-ancestors`. Cloudflare Pages is the recommended host.
-- Without a custom domain, every GitHub Pages site of the `breach-game` organisation shares the origin `breach-game.github.io`, so the game shares its storage with them. The `packs` site publishes data files only (no HTML, no script); keep it that way, or move the game to its own domain.
+- The game has its own origin, `breach.insertnocoin.eu`, so it shares its storage with no other site of the organisation. If the custom domain is ever removed, it would share `breach-game.github.io` with them.
 - The development server (`pnpm dev`) accepts an unsigned local catalogue set with `VITE_COMMUNITY_CATALOG`, so authors can try their packs. A production build always requires the signature.
 - The LLM gateway (after v1) will get its own review.
