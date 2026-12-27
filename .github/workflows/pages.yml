@@ -1,15 +1,15 @@
-name: Deploy to GitHub Pages
+name: Old address
 
-# Publishes the game after every merge to main, and can still be started by hand
-# (Actions > Deploy to GitHub Pages > Run workflow). A change to documentation alone publishes
-# nothing. Players already in a game are not disturbed: the page they loaded keeps running, and
-# the new version arrives on their next visit. See docs/deploy.md.
+# The game itself is published by Cloudflare Pages at https://breach.insertnocoin.eu (docs/deploy.md).
+# This keeps its old address, https://breach-game.github.io/breach/, alive: one page that carries the
+# player's saves to the new one. Do not set a custom domain in this repository's Pages settings:
+# GitHub would then redirect the old address by itself, and the saves would stay behind.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths:
+      - 'apps/passage/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -22,37 +22,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm packs:check
-      - run: pnpm build
-        env:
-          # Public, write-only token of the self-hosted RUM (repository variable, not a secret).
-          # Without it, the build measures nothing.
-          VITE_RUM_TOKEN: ${{ vars.RUM_TOKEN }}
-          VITE_APP_VERSION: ${{ github.sha }}
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: apps/game/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp apps/passage/index.html apps/passage/404.html
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/passage
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

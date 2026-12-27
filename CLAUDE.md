@@ -25,7 +25,7 @@ BREACH est un thriller de cybersécurité jouable dans le navigateur. Le joueur,
 - Mesure des visites et de la progression : OpenObserve RUM auto-hébergé (`@openobserve/browser-rum-slim`, `apps/game/src/analytics.ts`), inclus dans le bundle et chargé depuis l'origine du jeu, envoyé à `rum.mornati.net`. Jeton public d'écriture passé au build (`VITE_RUM_TOKEN`, variable de dépôt `RUM_TOKEN`) : sans jeton, rien ne démarre
 - Son généré en direct avec l'API Web Audio (`apps/game/src/audio.ts`), sans fichier audio ni bibliothèque
 - Plus tard : passerelle LLM (Cloudflare Workers, après la v1)
-- Déploiement statique : Cloudflare Pages ou GitHub Pages (`docs/deploy.md`). GitHub Pages publie automatiquement à chaque fusion sur `main`. Aucun backend pour le jeu.
+- Déploiement statique : Cloudflare Pages publie https://breach.insertnocoin.eu à chaque fusion sur `main` (`docs/deploy.md`). GitHub Pages ne garde que l'ancienne adresse, une page qui emporte les sauvegardes (`apps/passage`, reçues par `apps/game/src/passage.ts`). Aucun backend pour le jeu.
 
 ## Structure
 

@@ -11,12 +11,12 @@ A cybersecurity thriller in your browser. You are a junior pentester at Ligne Ro
 
 The game is available in English and French.
 
-**Play it online: https://breach-game.github.io/breach/** (nothing to install, no account; your progress stays in your browser). Visits and progression are measured anonymously, without cookies; you can switch it off in the settings. See [Measuring visits](#measuring-visits).
+**Play it online: https://breach.insertnocoin.eu/** (nothing to install, no account; your progress stays in your browser). Visits and progression are measured anonymously, without cookies; you can switch it off in the settings. See [Measuring visits](#measuring-visits).
 
 > **Nothing here is real.** The commands are simulated, the targets are fictional, and gameplay never sends a single packet to anyone. See [Everything is simulated](#everything-is-simulated).
 
 <p align="center">
-  <a href="https://breach-game.github.io/breach/"><b>▶ Play now</b></a> ·
+  <a href="https://breach.insertnocoin.eu/"><b>▶ Play now</b></a> ·
   <a href="https://github.com/breach-game/packs">Community missions</a> ·
   <a href="https://github.com/breach-game/docs">Design docs</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
